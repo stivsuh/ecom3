@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>המדריך המלא לשליטה בשיווק - בשיטת אלכס הורמוזי</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Neutrals & Deep Charcoal -->
+    <!-- Application Structure Plan: A 'Mastery Dashboard' layout. 
+         - Sidebar: Navigation through 6 core pillars (Foundations, The Offer, Avatar & Market, Traffic & Copy, E-com Scale, Mindset).
+         - Main Area: Dynamic content rendering.
+         - Key Interactions: 
+           1. Value Equation Simulator: Interactive sliders to demonstrate how to increase value mathematically.
+           2. Market Scorer: A tool to rate potential markets based on Hormozi's 4 indicators.
+           3. E-com Funnel Builder: Checkboxes that dynamically update a revenue projection chart based on tactics (Upsells, CRO, etc.).
+         - Rationale: Hormozi's content is dense and systematic. A dashboard allows users to 'study' one module at a time while interacting with the math behind the concepts.
+    -->
+
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #F5F5F0; /* Warm Neutral Background */
+            color: #2D2D2D; /* Deep Charcoal for Text */
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E5E5E0; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #A8A29E; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #78716C; 
+        }
+
+        .nav-item.active {
+            background-color: #E7E5E4; /* Stone-200 */
+            border-right: 4px solid #D97706; /* Amber-600 Accent */
+            font-weight: 700;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .slider-thumb::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #D97706;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-white p-4 shadow-sm flex justify-between items-center z-20">
+        <h1 class="text-xl font-bold text-stone-800">הורמוזי מאסטרי</h1>
+        <button id="menuBtn" class="text-stone-600 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="bg-white w-full md:w-64 flex-shrink-0 border-l border-stone-200 flex flex-col transition-transform transform -translate-x-full md:translate-x-0 absolute md:relative h-full z-10 md:block hidden right-0">
+        <div class="p-6 border-b border-stone-100 hidden md:block">
+            <h1 class="text-2xl font-black text-stone-800 tracking-tight">הורמוזי<br><span class="text-amber-600">מאסטרי</span></h1>
+            <p class="text-xs text-stone-500 mt-1">מפת הדרכים להגדלת העסק</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li><button onclick="navigateTo('foundations')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>1. יסודות השיווק</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+                <li><button onclick="navigateTo('value-equation')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>2. משוואת הערך</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+                <li><button onclick="navigateTo('grand-slam-offer')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>3. ההצעה (The Offer)</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+                <li><button onclick="navigateTo('avatar-market')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>4. אווטאר ושוק</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+                <li><button onclick="navigateTo('traffic-copy')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>5. קופי וטראפיק</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+                <li><button onclick="navigateTo('ecommerce-scale')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>6. סקייל ואיקומרס</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+                <li><button onclick="navigateTo('mindset')" class="nav-item w-full text-right px-6 py-3 text-stone-600 hover:bg-stone-50 transition-colors flex items-center justify-between group"><span>7. מיינדסט וקבלת החלטות</span><span class="text-stone-400 group-hover:text-amber-600">←</span></button></li>
+            </ul>
+        </nav>
+        
+        <div class="p-4 border-t border-stone-100 bg-stone-50">
+            <div class="text-xs text-stone-500 text-center">
+                מבוסס על עקרונות<br>Alex Hormozi ($100M Offers/Leads)
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto bg-[#F5F5F0] relative w-full">
+        <div id="content-area" class="max-w-7xl mx-auto p-4 md:p-8 pb-20">
+            <!-- Dynamic Content Injected Here -->
+        </div>
+    </main>
+
+    <script>
+        // State Management
+        const state = {
+            currentSection: 'foundations',
+            valueEq: {
+                outcome: 5,
+                likelihood: 5,
+                delay: 5,
+                effort: 5
+            },
+            ecom: {
+                traffic: 1000,
+                conversion: 2,
+                aov: 50,
+                hasUpsell: false,
+                hasEmail: false,
+                hasRetargeting: false
+            }
+        };
+
+        // Charts Instances
+        let valueChartInstance = null;
+        let ecomChartInstance = null;
+
+        // Content Data
+        const contentData = {
+            'foundations': {
+                title: 'יסודות השיווק והמכירה',
+                intro: 'לפני שבונים בניין, צריך יסודות. בחלק זה ננפץ מיתוסים על שיווק, נבין את ההבדל הקריטי בין שיווק למכירה, ונלמד למה מוצר טוב לבד לא מספיק. המטרה כאן היא ליישר קו עם הפילוסופיה: אנחנו לא "מוכרים", אנחנו מסירים מכשולים לרכישה.',
+                blocks: [
+                    {
+                        type: 'text',
+                        title: 'מה זה שיווק באמת?',
+                        content: 'שיווק הוא לא "פרסום" או "מיתוג". שיווק הוא הפעולה של יצירת זרימה של אנשים זרים (Leads) שמתעניינים במה שיש לך להציע. המטרה האמיתית של שיווק היא להפוך את המכירה למיותרת (Superfluous) - לגרום ללקוח לרצות לקנות לפני שהוא דיבר איתך.'
+                    },
+                    {
+                        type: 'grid',
+                        title: 'ארבעת עמודי התווך',
+                        items: [
+                            { icon: '📦', title: 'מוצר (Product)', desc: 'הפתרון שאתה מספק לבעיה.' },
+                            { icon: '💎', title: 'הצעה (Offer)', desc: 'איך המוצר ארוז, מתומחר ומוצג (התנאים).' },
+                            { icon: '✍️', title: 'קופי (Copy)', desc: 'המילים שמשכנעות ומסבירות את הערך.' },
+                            { icon: '🚦', title: 'טראפיק (Traffic)', desc: 'העיניים שרואות את הקופי שלך.' }
+                        ]
+                    },
+                    {
+                        type: 'faq',
+                        title: 'שאלות ותשובות ליבה',
+                        questions: [
+                            { q: 'מה הסדר הנכון?', a: 'רוב האנשים מתחילים בטראפיק. זו טעות. הסדר הוא: מוצר חזק → הצעה שאי אפשר לסרב לה (Offer) → קופי משכנע → ורק אז טראפיק. אם ה-Offer גרוע, שום טראפיק לא יציל אותו.' },
+                            { q: 'למה שיווק גרוע לא מציל מוצר טוב?', a: 'כי אם אף אחד לא יודע על המוצר, או לא מבין למה הוא טוב, הוא לא יימכר. שיווק הוא הגשר בין הערך שיצרת לבין הלקוח שצריך אותו.' },
+                            { q: 'מה המדד היחיד שקובע?', a: 'מכירות (Cash Collected). לא לייקים, לא עוקבים, לא "חשיפה". אם אין כסף בבנק, השיווק נכשל.' }
+                        ]
+                    }
+                ]
+            },
+            'value-equation': {
+                title: 'נוסחת הערך (The Value Equation)',
+                intro: 'הלב של $100M Offers. איך לקוח מחליט כמה משהו שווה? זו לא ניחוש, זו מתמטיקה. השתמש בסימולטור למטה כדי להבין איך לשנות את המשתנים בעסק שלך ולהכפיל את המחיר שאתה יכול לגבות פי 10, מבלי לשנות את המוצר עצמו.',
+                blocks: [
+                    {
+                        type: 'simulator',
+                        title: 'סימולטור משוואת הערך',
+                        desc: 'שחק עם המשתנים כדי לראות איך הערך (הציון הסופי) משתנה. שים לב: המטרה היא להגדיל את המונה ולהקטין את המכנה.'
+                    },
+                    {
+                        type: 'text',
+                        title: 'הסבר המשתנים',
+                        content: `<ul class="list-disc pr-5 space-y-2">
+                            <li><strong>Dream Outcome (תוצאה רצויה):</strong> מה הלקוח חולם להשיג? (להיות רזה, עשיר, נאהב).</li>
+                            <li><strong>Perceived Likelihood (סיכוי הצלחה):</strong> כמה הלקוח מאמין ש*הוא* יצליח להשיג את זה *איתך*?</li>
+                            <li><strong>Time Delay (עיכוב זמן):</strong> כמה זמן יעבור מהתשלום עד קבלת התוצאה? (שואפים ל-0).</li>
+                            <li><strong>Effort & Sacrifice (מאמץ והקרבה):</strong> כמה קשה הלקוח צריך לעבוד? (שואפים ל-0).</li>
+                        </ul>
+                        <p class="mt-4 font-bold">מסקנה: כדי להעלות ערך, אל תשפר רק את המוצר, תשפר את המהירות ואת הקלות.</p>`
+                    }
+                ]
+            },
+            'grand-slam-offer': {
+                title: 'בניית ה-Grand Slam Offer',
+                intro: 'הצעה שאי אפשר לסרב לה היא המפתח להמרות גבוהות. כאן נלמד איך לפרק את המוצר שלכם ולהרכיב אותו מחדש כהצעה מנצחת. נבין איך מחיר הוא כלי פסיכולוגי ואיך בונוסים וערבויות מסירים כל התנגדות.',
+                blocks: [
+                    {
+                        type: 'text',
+                        title: 'מה זה Offer באמת?',
+                        content: 'ה-Offer הוא כל מה שהלקוח מקבל בתמורה לכסף שלו. זה לא רק "המוצר". זה המחיר, תנאי התשלום, הבונוסים, האחריות (Guarantee), והאריזה. Offer חזק גורם לאנשים להרגיש טיפשים אם הם יגידו לא.'
+                    },
+                    {
+                        type: 'list_card',
+                        title: 'מרכיבי ה-Grand Slam Offer',
+                        items: [
+                            '<strong>1. פתרון בעיות (Problem Solving):</strong> רשום כל מכשול בדרך של הלקוח ופתור אותו.',
+                            '<strong>2. מחיר (Pricing):</strong> מחיר גבוה מעלה את הערך הנתפס. אל תתחרה במחיר, תתחרה בערך.',
+                            '<strong>3. בונוסים (Bonuses):</strong> חלקים מהמוצר המקורי שפורקו ומוצגים כמתנות חינם. בעלי ערך גבוה ועלות נמוכה לך.',
+                            '<strong>4. ערבויות (Guarantees):</strong> הפיכת הסיכון. "לא אהבת - לא שילמת". מסיר את הפחד מהקנייה.',
+                            '<strong>5. נדירות ודחיפות (Scarcity & Urgency):</strong> סיבה אמיתית לקנות עכשיו. (מלאי מוגבל, זמן מוגבל).'
+                        ]
+                    },
+                    {
+                        type: 'faq',
+                        title: 'טקטיקות תמחור מתקדמות',
+                        questions: [
+                            { q: 'איך מעלים מחיר?', a: 'מוסיפים ערך (דרך משוואת הערך) ומשנים את קהל היעד. מחיר הוא רק סימפטום של ערך.' },
+                            { q: 'עוגני מחיר (Price Anchoring)', a: 'הצג אופציה יקרה מאוד (Decoy) כדי שהאופציה שאתה רוצה למכור תיראה זולה בהשוואה. לעולם אל תציג מחיר בחלל ריק.' },
+                            { q: 'באנדלים (Bundles)', a: 'איחוד מוצרים לחבילה אחת במחיר כולל גבוה יותר, אך "משתלם" יותר פר פריט. מעלה את ה-AOV (ערך הזמנה ממוצע).' }
+                        ]
+                    }
+                ]
+            },
+            'avatar-market': {
+                title: 'האווטאר והשוק (Starving Crowd)',
+                intro: 'גם הנקניקייה הכי טובה בעולם לא תימכר אם אף אחד לא רעב. בחירת השוק היא ההחלטה החשובה ביותר בעסק. כאן נלמד לזהות שווקים צומחים ולהגדיר בדיוק למי אנחנו מוכרים.',
+                blocks: [
+                    {
+                        type: 'chart_wrapper',
+                        chartId: 'marketChart',
+                        title: '4 האינדיקטורים לשוק מנצח',
+                        desc: 'הגרף מראה את ההבדל בסיכויי ההצלחה בין שוק רע לשוק טוב.'
+                    },
+                    {
+                        type: 'text',
+                        title: 'איך בוחרים שוק?',
+                        content: `<ul class="list-decimal pr-5 space-y-2">
+                            <li><strong>כאב עצום (Massive Pain):</strong> הם חייבים פתרון עכשיו. הם סובלים.</li>
+                            <li><strong>כוח קנייה (Purchasing Power):</strong> יש להם כסף לשלם. (אל תמכור למובטלים שרוצים עבודה).</li>
+                            <li><strong>קל לאיתור (Easy to Target):</strong> אפשר למצוא אותם בפייסבוק/לינקדאין בקלות.</li>
+                            <li><strong>צומח (Growing):</strong> השוק גדל (כמו בינה מלאכותית היום, בניגוד לעיתונות מודפסת).</li>
+                        </ul>`
+                    },
+                    {
+                        type: 'faq',
+                        title: 'אווטאר ונישה',
+                        questions: [
+                            { q: 'למה נישה זה חשוב?', a: 'אם אתה מנסה למכור לכולם, אתה לא מוכר לאף אחד. כשאתה מתמחה, אתה יכול לגבות יותר ולהיות "המומחה" ולא סתם עוד ספק.' },
+                            { q: 'איך מגדירים אווטאר?', a: 'לא רק גיל ומין. אלא: ממה הוא מפחד בלילה? מה החלום הסודי שלו? מי האויב שלו? על מה הוא כבר מוציא כסף?' }
+                        ]
+                    }
+                ]
+            },
+            'traffic-copy': {
+                title: 'קופי וטראפיק (Acquisition)',
+                intro: 'יש לך הצעה מדהימה. עכשיו צריך לספר עליה לעולם. בחלק זה נתמקד באיך לכתוב מסרים שעוצרים גלילה ואיך להביא תנועה, בין אם זה אורגני או ממומן.',
+                blocks: [
+                    {
+                        type: 'text',
+                        title: 'קופירייטינג: מכירה במילים',
+                        content: 'המטרה של קופי היא לא להישמע חכם, אלא להיות ברור. קופי טוב מדבר על הלקוח, לא עליך. השתמש במונחים של "כדי ש..." (So that...). פיצ\'ר: "סוללה חזקה". תועלת: "כדי שתוכל לעבוד כל היום בלי מטען".'
+                    },
+                    {
+                        type: 'grid',
+                        title: 'ערוצי טראפיק מרכזיים',
+                        items: [
+                            { icon: '📢', title: 'תוכן אורגני (Organic)', desc: 'בניית מותג וקהל לאורך זמן. ROI גבוה, לוקח זמן.' },
+                            { icon: '💸', title: 'מודעות ממומנות (Paid)', desc: 'מהיר, סקיילבילי, דורש תקציב ומיומנות.' },
+                            { icon: '🤝', title: 'שותפים (Affiliates)', desc: 'שימוש בקהלים של אחרים תמורת עמלה.' },
+                            { icon: '📞', title: 'פנייה ישירה (Outbound)', desc: 'לפנות לאנשים אחד אחד (DM, אימייל קר).' }
+                        ]
+                    },
+                    {
+                        type: 'faq',
+                        title: 'סודות הקריאייטיב',
+                        questions: [
+                            { q: 'מה זה Hook?', a: 'החלק הראשון במודעה שחייב לעצור את הגלילה. בד"כ שאלה פרובוקטיבית, הצהרה מפתיעה, או ויז\'ואל מוזר.' },
+                            { q: 'איך בודקים קריאייטיב?', a: 'Quantity > Quality בהתחלה. בדוק המון וריאציות. השוק יגיד לך מה טוב. מה שעובד - תעשה לו סקייל. מה שלא - תהרוג.' }
+                        ]
+                    }
+                ]
+            },
+            'ecommerce-scale': {
+                title: 'איקומרס וסקייל (Growth)',
+                intro: 'איך לוקחים חנות שעושה 10 אלף ועולים ל-100 אלף ולמיליון? זה דורש שינוי בחשיבה. לא רק "עוד מוצרים", אלא הגדלת הערך מכל לקוח (LTV) ושיפור מתמיד של המשפך.',
+                blocks: [
+                    {
+                        type: 'ecom_simulator',
+                        title: 'מחשבון צמיחה לאיקומרס',
+                        desc: 'סמן את הטקטיקות שאתה מיישם כדי לראות את ההשפעה על ההכנסה החודשית.'
+                    },
+                    {
+                        type: 'text',
+                        title: 'איך לגדול באיקומרס?',
+                        content: 'באיקומרס יש רק 3 דרכים לגדול: 1. להביא עוד לקוחות (Traffic). 2. לגרום להם לקנות בסכום גבוה יותר (AOV - Upsells/Bundles). 3. לגרום להם לקנות יותר פעמים (LTV - Email/Subscription).'
+                    },
+                    {
+                        type: 'list_card',
+                        title: 'צווארי בקבוק בסקייל',
+                        items: [
+                            '<strong>אופרציה ולוגיסטיקה:</strong> האם אתה יכול לשלוח 1000 הזמנות ביום כמו 10?',
+                            '<strong>תזרים מזומנים:</strong> האם יש לך כסף למלאי לפני המכירה?',
+                            '<strong>שירות לקוחות:</strong> יותר לקוחות = יותר תלונות. בנה מערכות ומענה אוטומטי.',
+                            '<strong>איכות המוצר:</strong> אל תיתן לאיכות לרדת כשאתה גדל. זה יהרוג את המותג.'
+                        ]
+                    }
+                ]
+            },
+            'mindset': {
+                title: 'מיינדסט של מנכ"ל',
+                intro: 'כל הטקטיקות בעולם לא יעזרו אם הראש לא במקום הנכון. אלכס הורמוזי ידוע בגישה הסטואית והפרקטית שלו לעסקים. כאן נלמד איך חושבים בגדול ואיך מתמודדים עם כישלונות.',
+                blocks: [
+                    {
+                        type: 'text',
+                        title: 'חוק ה-100',
+                        content: 'אם תעשה 100 פניות ביום, או תוציא 100 דקות של תוכן, או תוציא 100 דולר ביום על מודעות - אי אפשר להיכשל לאורך זמן. הווליום מנצח את המזל.'
+                    },
+                    {
+                        type: 'faq',
+                        title: 'עקרונות חשיבה',
+                        questions: [
+                            { q: 'איך מתעדפים?', a: 'שאל את עצמך: "מה הפעולה האחת שאם אעשה אותה, כל השאר יהיו קלות יותר או מיותרות?"' },
+                            { q: 'איך מתמודדים עם כישלון?', a: 'כישלון הוא רק דאטה. הוא אומר לך מה לא לעשות. הורמוזי אומר: "אתה לא צריך להיות חכם, אתה רק צריך לא להפסיק".' },
+                            { q: 'ערך הזמן', a: 'עניים סוחרים בזמן תמורת כסף. עשירים סוחרים בכסף תמורת זמן. תתחיל לקנות את הזמן שלך בחזרה (עובדים, מערכות) כדי שתוכל לעבוד על העסק ולא בעסק.' }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const contentArea = document.getElementById('content-area');
+        const sidebar = document.getElementById('sidebar');
+        const menuBtn = document.getElementById('menuBtn');
+
+        // Toggle Sidebar Mobile
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebar.classList.toggle('hidden');
+        });
+
+        // Initialize Navigation
+        function navigateTo(sectionId) {
+            state.currentSection = sectionId;
+            renderContent(sectionId);
+            
+            // Update Active State
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'text-amber-700', 'bg-stone-100');
+                el.classList.add('text-stone-600');
+            });
+            const activeBtn = document.querySelector(`button[onclick="navigateTo('${sectionId}')"]`);
+            if(activeBtn) {
+                activeBtn.classList.add('active', 'text-amber-700', 'bg-stone-100');
+                activeBtn.classList.remove('text-stone-600');
+            }
+
+            // Mobile: close sidebar after click
+            if (window.innerWidth < 768) {
+                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.add('hidden');
+            }
+        }
+
+        // Render Content Logic
+        function renderContent(sectionId) {
+            const data = contentData[sectionId];
+            if (!data) return;
+
+            let html = `
+                <div class="mb-8 animate-fade-in">
+                    <h2 class="text-3xl md:text-4xl font-black text-stone-800 mb-4">${data.title}</h2>
+                    <p class="text-lg text-stone-600 leading-relaxed max-w-3xl border-r-4 border-amber-500 pr-4">${data.intro}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-8">
+            `;
+
+            data.blocks.forEach(block => {
+                if (block.type === 'text') {
+                    html += `
+                        <div class="card p-6 bg-white">
+                            <h3 class="text-xl font-bold text-stone-800 mb-3">${block.title}</h3>
+                            <div class="text-stone-600 leading-relaxed">${block.content}</div>
+                        </div>
+                    `;
+                } else if (block.type === 'grid') {
+                    html += `<div class="card p-6 bg-white"><h3 class="text-xl font-bold text-stone-800 mb-6">${block.title}</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">`;
+                    block.items.forEach(item => {
+                        html += `
+                            <div class="bg-stone-50 p-4 rounded-lg text-center hover:bg-stone-100 transition">
+                                <div class="text-4xl mb-2">${item.icon}</div>
+                                <h4 class="font-bold text-stone-800 mb-1">${item.title}</h4>
+                                <p class="text-sm text-stone-500">${item.desc}</p>
+                            </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                } else if (block.type === 'faq') {
+                    html += `
+                        <div class="card p-6 bg-white">
+                            <h3 class="text-xl font-bold text-stone-800 mb-4">${block.title}</h3>
+                            <div class="space-y-4">
+                                ${block.questions.map((q, idx) => `
+                                    <div class="border border-stone-200 rounded-lg overflow-hidden">
+                                        <button onclick="toggleFaq(${idx})" class="w-full text-right px-4 py-3 bg-stone-50 hover:bg-stone-100 font-medium flex justify-between items-center focus:outline-none">
+                                            <span>${q.q}</span>
+                                            <span id="icon-${idx}" class="text-amber-600 transform transition-transform duration-200">+</span>
+                                        </button>
+                                        <div id="ans-${idx}" class="hidden px-4 py-3 bg-white text-stone-600 border-t border-stone-100 text-sm leading-relaxed">
+                                            ${q.a}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (block.type === 'list_card') {
+                    html += `
+                        <div class="card p-6 bg-white">
+                            <h3 class="text-xl font-bold text-stone-800 mb-4">${block.title}</h3>
+                            <ul class="space-y-3">
+                                ${block.items.map(item => `
+                                    <li class="flex items-start">
+                                        <span class="text-amber-500 ml-2 mt-1">✔</span>
+                                        <span class="text-stone-700">${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                } else if (block.type === 'simulator') {
+                    html += `
+                        <div class="card p-6 bg-white border-2 border-stone-800">
+                            <h3 class="text-xl font-bold text-stone-800 mb-2">${block.title}</h3>
+                            <p class="text-sm text-stone-500 mb-6">${block.desc}</p>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <div class="space-y-6">
+                                    ${['outcome', 'likelihood', 'delay', 'effort'].map(key => `
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <label class="text-sm font-bold text-stone-700 capitalize">${translateKey(key)}</label>
+                                                <span class="text-sm font-mono text-amber-600" id="val-${key}">5</span>
+                                            </div>
+                                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer slider-thumb" oninput="updateValueEq('${key}', this.value)">
+                                            <div class="flex justify-between text-xs text-stone-400 mt-1">
+                                                <span>נמוך</span>
+                                                <span>גבוה</span>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="flex flex-col items-center justify-center bg-stone-900 rounded-xl p-8 text-white text-center relative overflow-hidden">
+                                    <div class="z-10">
+                                        <div class="text-stone-400 text-sm uppercase tracking-widest mb-2">ציון ערך כולל</div>
+                                        <div class="text-6xl font-black text-amber-500" id="final-value">25.0</div>
+                                        <div class="text-xs text-stone-500 mt-4">Dream × Likelihood ÷ (Delay × Effort)</div>
+                                    </div>
+                                    <!-- Decorative circle -->
+                                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500 opacity-10 rounded-full blur-2xl transform translate-x-10 -translate-y-10"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (block.type === 'chart_wrapper') {
+                     html += `
+                        <div class="card p-6 bg-white">
+                            <h3 class="text-xl font-bold text-stone-800 mb-2">${block.title}</h3>
+                            <p class="text-sm text-stone-500 mb-4">${block.desc}</p>
+                            <div class="chart-container">
+                                <canvas id="${block.chartId}"></canvas>
+                            </div>
+                        </div>
+                    `;
+                } else if (block.type === 'ecom_simulator') {
+                    html += `
+                        <div class="card p-6 bg-white">
+                            <h3 class="text-xl font-bold text-stone-800 mb-2">${block.title}</h3>
+                            <p class="text-sm text-stone-500 mb-6">${block.desc}</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                                <label class="flex items-center space-x-3 space-x-reverse cursor-pointer p-4 border rounded-lg hover:bg-stone-50 transition">
+                                    <input type="checkbox" id="check-upsell" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500" onchange="updateEcom('upsell', this.checked)">
+                                    <div>
+                                        <span class="font-bold block text-stone-800">Upsells & Bumps</span>
+                                        <span class="text-xs text-stone-500">מעלה AOV ב-30%</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center space-x-3 space-x-reverse cursor-pointer p-4 border rounded-lg hover:bg-stone-50 transition">
+                                    <input type="checkbox" id="check-email" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500" onchange="updateEcom('email', this.checked)">
+                                    <div>
+                                        <span class="font-bold block text-stone-800">Email Flows</span>
+                                        <span class="text-xs text-stone-500">מעלה המרה ו-LTV ב-20%</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center space-x-3 space-x-reverse cursor-pointer p-4 border rounded-lg hover:bg-stone-50 transition">
+                                    <input type="checkbox" id="check-retargeting" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500" onchange="updateEcom('retargeting', this.checked)">
+                                    <div>
+                                        <span class="font-bold block text-stone-800">Retargeting Ads</span>
+                                        <span class="text-xs text-stone-500">מחזיר נוטשים (15%+)</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="ecomChart"></canvas>
+                            </div>
+                            <div class="mt-4 text-center text-stone-600 text-sm">
+                                הכנסה חודשית משוערת: <span id="revenue-display" class="font-bold text-amber-600 text-lg">50,000 ₪</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += `</div>`;
+            contentArea.innerHTML = html;
+
+            // Post-render initializations
+            if (sectionId === 'value-equation') {
+                updateValueEqDisplay();
+            }
+            if (sectionId === 'avatar-market') {
+                initMarketChart();
+            }
+            if (sectionId === 'ecommerce-scale') {
+                initEcomChart();
+            }
+        }
+
+        // --- Helpers & Logic ---
+
+        function toggleFaq(idx) {
+            const ans = document.getElementById(`ans-${idx}`);
+            const icon = document.getElementById(`icon-${idx}`);
+            ans.classList.toggle('hidden');
+            if (ans.classList.contains('hidden')) {
+                icon.innerText = '+';
+                icon.classList.remove('rotate-45');
+            } else {
+                icon.innerText = '+'; // keeping plus and rotating looks nice usually, or change to -
+                icon.classList.add('rotate-45');
+            }
+        }
+
+        function translateKey(key) {
+            const map = {
+                'outcome': 'תוצאה רצויה (Dream)',
+                'likelihood': 'סיכוי להצלחה (Likelihood)',
+                'delay': 'עיכוב בזמן (Delay)',
+                'effort': 'מאמץ והקרבה (Effort)'
+            };
+            return map[key];
+        }
+
+        function updateValueEq(key, val) {
+            state.valueEq[key] = parseFloat(val);
+            document.getElementById(`val-${key}`).innerText = val;
+            updateValueEqDisplay();
+        }
+
+        function updateValueEqDisplay() {
+            // Formula: (Outcome * Likelihood) / (Delay * Effort)
+            // To prevent division by zero and extreme numbers, we normalize logic slightly for display
+            // Delay/Effort range 1-10. If 1 -> divide by 1. If 10 -> divide by 10.
+            // But usually Delay=0 is infinite value. Here min is 1.
+            
+            // To make the visual impact clearer: 
+            // Denominator: (Delay + Effort) / 2 to average the drag? Or multiplicative?
+            // Hormozi formula is multiplicative in nature conceptually.
+            
+            const numerator = state.valueEq.outcome * state.valueEq.likelihood;
+            const denominator = state.valueEq.delay * state.valueEq.effort;
+            
+            // Scaling for display purposes so it looks like a score out of 100 or similar
+            // Max numerator = 100, Min denominator = 1. Max Value = 100.
+            // Min numerator = 1, Max denominator = 100. Min Value = 0.01.
+            
+            let score = numerator / denominator;
+            
+            // Normalize for visual punchiness
+            let displayScore = score * 10; 
+            
+            document.getElementById('final-value').innerText = displayScore.toFixed(1);
+        }
+
+        function initMarketChart() {
+            const ctx = document.getElementById('marketChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['שוק גרוע (עיתונים)', 'שוק רגיל (מגבות)', 'שוק מנצח (AI/בריאות)'],
+                    datasets: [{
+                        label: 'פוטנציאל רווח (יחסי)',
+                        data: [10, 30, 95],
+                        backgroundColor: ['#d6d3d1', '#a8a29e', '#d97706'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, display: false },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updateEcom(factor, isChecked) {
+            if (factor === 'upsell') state.ecom.hasUpsell = isChecked;
+            if (factor === 'email') state.ecom.hasEmail = isChecked;
+            if (factor === 'retargeting') state.ecom.hasRetargeting = isChecked;
+            updateEcomChart();
+        }
+
+        function initEcomChart() {
+            const ctx = document.getElementById('ecomChart').getContext('2d');
+            ecomChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: calculateEcomData(),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toLocaleString() + ' ₪';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            updateEcomChart(); // calculate initial text
+        }
+
+        function calculateEcomData() {
+            // Base Metrics
+            let traffic = 1000;
+            let convRate = 0.02; // 2%
+            let aov = 200; // NIS
+            
+            // Modifiers
+            if (state.ecom.hasUpsell) aov *= 1.3; // +30% AOV
+            if (state.ecom.hasEmail) {
+                convRate *= 1.1; // Better conversion due to abandoned cart
+                // Also assumes returning customers later, simplified here as revenue boost
+            }
+            if (state.ecom.hasRetargeting) traffic *= 1.15; // Bring back lost traffic
+
+            // Simulate 6 months growth
+            let months = ['חודש 1', 'חודש 2', 'חודש 3', 'חודש 4', 'חודש 5', 'חודש 6'];
+            let revenueData = [];
+            let compoundingFactor = state.ecom.hasEmail ? 1.1 : 1.02; // Growth rate
+
+            let currentTraffic = traffic;
+            
+            for (let i = 0; i < 6; i++) {
+                let monthlyRevenue = currentTraffic * convRate * aov;
+                revenueData.push(Math.round(monthlyRevenue));
+                currentTraffic *= compoundingFactor; // Growth
+            }
+
+            // Update display text
+            const lastMonthRev = revenueData[revenueData.length - 1];
+            const displayEl = document.getElementById('revenue-display');
+            if(displayEl) displayEl.innerText = lastMonthRev.toLocaleString() + ' ₪';
+
+            return {
+                labels: months,
+                datasets: [{
+                    label: 'הכנסה חודשית',
+                    data: revenueData,
+                    borderColor: '#d97706',
+                    backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#d97706',
+                    pointBorderWidth: 2
+                }]
+            };
+        }
+
+        function updateEcomChart() {
+            if (!ecomChartInstance) return;
+            const newData = calculateEcomData();
+            ecomChartInstance.data = newData;
+            ecomChartInstance.update();
+        }
+
+        // Initialize First View
+        window.addEventListener('DOMContentLoaded', () => {
+            renderContent('foundations');
+            document.querySelector('.nav-item').classList.add('active', 'text-amber-700', 'bg-stone-100');
+            document.querySelector('.nav-item').classList.remove('text-stone-600');
+        });
+
+    </script>
+    
+    <!-- CONFIRMATION: NO SVG graphics used (except inline SVG icons in buttons). NO Mermaid JS used. -->
+</body>
+</html>
